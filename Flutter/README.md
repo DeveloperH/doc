@@ -1,8 +1,17 @@
 # Flutter
 
-Flutter 让构建精美的移动应用变得简单快捷。
+**Flutter** 和 **Dart** 是 Google 推出的跨平台应用开发组合：**Dart 是编程语言，Flutter 是基于 Dart 的 UI 框架**。一套代码可以同时编译运行在 iOS、Android、Web、Windows、macOS 和 Linux 等多端。
 
 官网：https://flutter.dev/
+
+Github：https://github.com/flutter/flutter
+
+
+
+资源：
+
+* https://pub.dev/  Google 官方的 Dart 和 Flutter 软件包仓库，类似于 Node.js 的 npm
+* https://pub-web.flutter-io.cn/  国内社区维护的镜像站点
 
 
 
@@ -420,6 +429,32 @@ class User {
 
 
 
+
+## 快捷键
+
+`flutter run` 运行时监听的是交互命令字母，常见按键含义如下：
+
+- **`r`**：**Hot Reload（热重载）**——注入更新后的 Dart 代码并重建 Widget 树，保留当前状态（最常用）。
+- **`R`**：**Hot Restart（热重启）**——重新运行 `main()`，重置应用状态。
+- **`d`**：**Detach（分离）**——断开终端与当前运行进程的调试连接，`flutter run` 进程随之退出，但目标设备上的 App 不会立即被卸载或杀掉。
+- **`q`**：**Quit（退出）**——退出 `flutter run` 并终止/关闭应用调试会话。
+- **`h`**：**Help（帮助）**——在终端打印当前支持的所有快捷键说明。
+
+
+
+
+
+## 常见问题
+
+### cpu架构
+
+APK 解压后 `lib/` 目录下存放的是不同 **CPU 架构（ABI）** 对应的原生动态库（`.so` 文件），供 C/C++ 代码、NDK 模块或三方原生 SDK 在对应硬件平台上运行。
+
+三个目录分别代表：
+
+- **`arm64-v8a`**：64 位 ARM 架构。现代绝大部分 Android 手机、平板和智能设备的默认主力架构，性能更好、寻址空间更大，也是各大应用商店的强制要求架构。
+- **`armeabi-v7a`**：32 位 ARM 架构。用于较老的 32 位 ARM 设备，或在部分老旧硬件/兼容场景下保留。
+- **`x86_64`**：64 位 x86 架构。主要用于 PC 端 Android 模拟器，以及极少数采用 Intel/AMD 架构的 Android 设备/平板。
 
 
 
