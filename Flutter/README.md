@@ -6,6 +6,8 @@
 
 Github：https://github.com/flutter/flutter
 
+Flutter SDK 归档：https://docs.flutter.dev/install/archive
+
 
 
 资源：
@@ -442,9 +444,129 @@ class User {
 
 
 
+## Flutter
+
+常用命令
+
+```
+flutter run
+flutter run -d 设备id
+flutter run --dart-define-from-file=dart_defines.json
+
+flutter build apk --release
+flutter build apk --dart-define-from-file=dart_defines.json
+flutter build appbundle --release --dart-define-from-file=dart_defines.json
+flutter build apk --release --target-platform android-arm,android-arm64  --dart-define-from-file=dart_defines.json
+
+flutter build ios --release
+flutter install --release
+flutter install --release -d 设备id
+```
+
+
+
+
+
+## fvm
+
+使用 FVM（Flutter Version Management）为每个项目单独锁定 SDK 版本。
+
+### 安装
+
+你用的是 Windows，最省事的方法是通过 Dart 的包管理器全局激活，因为 Flutter 自带 Dart，不需要额外装其他包管理器。
+
+在终端（PowerShell 或 CMD）中执行：
+
+```base
+dart pub global activate fvm
+```
+
+安装后需要确认 FVM 的可执行文件所在目录已经加入系统 `PATH`。Windows 下默认路径通常是 `%LOCALAPPDATA%\Pub\Cache\bin`，如果设置了 `PUB_CACHE` 环境变量，则是 `%PUB_CACHE%\bin`。加入 PATH 后，**重新打开一个终端**，运行 `fvm --version` 能显示版本号即表示安装成功。
+
+
+
+或者通过 https://github.com/btwld/fvm 下载可执行文件后，把目录加入到环境变量的 Path 中。
+
+
+
+### 使用
+
+FVM 的核心逻辑是“缓存 + 项目锁定”。你之前手动放入的 SDK 已经缓存好了，现在只需要让项目去“认领”它。
+
+**1. 查看已缓存版本**
+
+```
+fvm list
+```
+
+这会显示你本地已有的所有 SDK，以及它们被哪些项目使用。你之前看到的 `Unused` 就是因为还没有项目绑定它。
+
+
+
+**2. 在项目中锁定版本**
+进入你的 Flutter 项目根目录，执行：
+
+```
+fvm use 3.47.4
+
+# 清理旧构建缓存并重新获取依赖
+fvm flutter clean
+fvm flutter pub get
+```
+
+
+
+这一步会做几件事：如果缓存里没有该版本会自动下载；在项目里创建 `.fvm` 目录（内含指向 SDK 的软链接）；生成 `.fvmrc` 配置文件；并自动运行 `flutter pub get`。
+
+之后在这个项目里，你运行 `fvm flutter run`、`fvm flutter build` 等命令时，FVM 都会自动使用 `3.47.4` 这个版本，不会受全局 Flutter 环境影响。
+
+
+
+**3. 对另一个项目做同样操作**
+进入需要 `3.50.2` 的项目，执行 `fvm use 3.50.2` 即可。两个项目各记各的版本，互不干扰。
+
+
+
+**4. 切换全局的 flutter 版本**
+
+```
+fvm global
+
+where flutter
+flutter --version
+```
+
+选择需要设置为全局的 flutter 版本后，如果环境变量 Path 里还是之前单独下载安装的 flutter，就需要按照命令的结果提示，修改 Path 信息为 fvm 的版本缓存路径。
+
+
+
+### 常用命令
+
+| 命令                 | 作用                                                 |
+| :------------------- | :--------------------------------------------------- |
+| `fvm install <版本>` | 仅下载 SDK 到缓存，不绑定到任何项目                  |
+| `fvm releases`       | 查看 Flutter 官方各渠道的可用版本列表                |
+| `fvm remove <版本>`  | 从缓存中移除指定版本（确保没有项目在用）             |
+| `fvm global <版本>`  | 设置系统全局默认版本（通常不推荐，项目级绑定更安全） |
+| `fvm doctor`         | 检查 FVM 配置和项目绑定状态，排查问题时很有用        |
+| `fvm cleanup`        | 预览并清理没有被任何项目使用的 SDK                   |
+
+
+
+### 注意
+
+**团队协作**：`.fvmrc` 文件应该提交到 Git。同事拉取项目后，运行 `fvm install`（不带版本号），FVM 会自动读取 `.fvmrc` 并安装项目指定的版本，确保环境一致。
+
 
 
 ## 常见问题
+
+### 资源
+
+* https://github.com/flutter/samples 
+* https://itsallwidgets.com/ 一份公开的使用 Flutter 构建的应用列表
+
+
 
 ### cpu架构
 
