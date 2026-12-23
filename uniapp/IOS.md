@@ -425,6 +425,26 @@ Guideline 5.6 - Developer Code of Conduct
 
 
 
+## SPM
+
+SPM（Swift Package Manager） 是 Swift 工具链与 Xcode 内置的官方包管理和构建系统，负责描述模块结构、解析与拉取依赖、编译产物以及执行构建扩展。
+
+通过 `Package.swift` 或 Xcode 的 **Add Package Dependencies** 接入 Git 仓库（支持按 Tag、分支、Commit 或 Registry 锁定版本）。
+
+文档：https://docs.swift.org/latest/documentation/packagemanagerdocs 
+
+
+
+## CocoaPods
+
+CocoaPods 于 2026 年 12 月 2 日转为只读。请改为使用 SPM（Swift Package Manager）。
+
+CocoaPods 是一款为 Swift 和 Objective-C 开发的开源依赖管理器，于 2011 年创建，旨在简化 iOS 和 macOS 应用的开发。
+
+开发人员会在一个名为 Podfile 的文本文件中列出他们想使用的第三方库。CocoaPods 会自动下载代码，解决版本冲突，并将所有内容在专用的 Xcode 工作区（.xcworkspace）中链接在一起。
+
+官网：https://cocoapods.org/ 
+
 
 
 ## 链接
