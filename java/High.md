@@ -1659,15 +1659,35 @@ Hutool是一个小而全的Java工具类库，对文件、流、加密解密、�
 
 
 
-
-
-
-
 ## Tomcat
 
-[Tomcat](https://tomcat.apache.org/) 是一个开源免费的轻量级 Web 服务器，支持 Servlet/JSP 少量的 JavaEE 规范。Tomcat 也被称为 Web容器、Servlet 容器。Servlet 程序需要依赖于 Tomcat 才能运行。
+[Tomcat](https://tomcat.apache.org/) 是一个开源的 Java Web 容器（Servlet 容器 / 轻量级应用服务器），主要负责接收 HTTP 请求、管理网络连接与线程池、解析 Servlet/WebSocket 规范并把请求分发给 Java 代码处理。
+
+现在的 Spring Boot 开发，本质上“依然跑在 Tomcat（或同类容器）里”，但不再是手动把 WAR 包塞进外部 Tomcat，而是把 Tomcat 当成“内嵌依赖”直接打进同一个可执行 JAR 里。
+
+默认内嵌容器：引入 `spring-boot-starter-web` 后，应用启动时会在 JVM 内实例化一个 Tomcat 引擎并绑定端口（如 `8080`），`DispatcherServlet` 就在这个容器里接管路由。
 
 
+
+传统方式 vs 现在的 Spring Boot 方式：
+
+| **维度**        | **传统 JavaWeb（早期）**           | **现代 Spring Boot（主流）**                      |
+| --------------- | ---------------------------------- | ------------------------------------------------- |
+| **Tomcat 形态** | 独立安装、外部常驻进程             | **内嵌 Tomcat**（`spring-boot-starter-web` 自带） |
+| **打包产物**    | `WAR` 包                           | **Fat JAR / Uber JAR**（自带启动器与依赖）        |
+| **启动方式**    | 放进 `webapps/`，运行 `startup.sh` | `java -jar app.jar` 直接拉起                      |
+| **运维感受**    | 多实例、改配置、热部署容易乱       | 配合 Docker / K8s 做镜像级滚动发布                |
+
+
+
+生产部署时常见的一层“误解”：
+
+- **Nginx 不是 Tomcat 的替代品**：生产上常见 `Nginx -> Spring Boot（内嵌 Tomcat）`。Nginx 偏反向代理、静态资源、TLS 卸载、限流与负载均衡；Tomcat 负责 Java 业务线程与 Servlet 调度。
+- **调优关注点变化**：以前常调 `server.xml` 和 `CATALINA_OPTS`；现在更多在 `application.yml` 调连接数/线程上限（如 Tomcat 线程、连接超时），再结合容器内存限制（JVM 堆大小与容器 cgroup 对齐）及网关层熔断。
+
+
+
+### 传统方式
 
 * 官网下载后解压即可完成安装
 * 启动：双击 bin\startup.bat
@@ -1684,7 +1704,7 @@ conf			配置文件
 lib				Tomcat依赖的jar包
 logs			日志文件
 temp			临时文件
-webapps		应用发布目录
+webapps			应用发布目录
 work			工作目录
 ```
 
@@ -1692,15 +1712,15 @@ work			工作目录
 
 常见问题：
 
-* 启动窗口一闪而过：检查 JAVA_HOME 环境变量是否正确配置
+* 启动窗口一闪而过：检查 `JAVA_HOME` 环境变量是否正确配置
 
 * 端口号冲突：
 
   * 方式1：找到对应程序，将其关闭
 
-  * 方式2：修改 Tomcat 端口号 conf\server.xml
+  * 方式2：修改 Tomcat 端口号 `conf\server.xml`
 
-    ```
+    ```xml
     <Connector port="8080" protocol="HTTP/1.1"
          connectionTimeout="20000"
          redirectPort="8443"
@@ -1710,14 +1730,12 @@ work			工作目录
 
 * 控制台中文乱码：修改 conf\logging.properties
 
-  ```
+  ```properties
   # 将 UTF-8 改成 GBK
   java.util.logging.ConsoleHandler.encoding = GBK		
   ```
 
   
-
-
 
 
 
@@ -2675,7 +2693,7 @@ IntelliJ IDEA（支持 Spring Initializr 快速创建）
 
 # Redis
 
-[Redis](https://redis.io/) （Remote Dictionary Server）远程词典服务器，是一个基于内存的键值型 NoSQL 数据库。
+[Redis](https://redis.io/) （Remote Dictionary Server）远程词典服务器，是一个开源的**内存数据结构存储系统**（常被叫作“内存数据库 / 缓存中间件”），负责用极低的延迟存和算数据。
 
 特征：
 
@@ -2685,6 +2703,37 @@ IntelliJ IDEA（支持 Spring Initializr 快速创建）
 * 支持数据持久化
 * 支持主从集群、分片集群
 * 支持多语言客户端
+
+
+
+它和传统 Key-Value 缓存的区别：
+
+很多人把 Redis 简单当成“存 JSON 字符串的缓存”，但它的核心优势在于**原生数据结构**：
+
+- **String / Hash**：存热点配置、用户资料、Token、商品详情，也常做原子计数器（`INCR`）。
+- **List / Stream**：做轻量任务队列、消息流、动态时间线。
+- **Set / ZSet（有序集合）**：做去重、标签交并集、排行榜、延时任务调度。
+- **Bitmap / HyperLogLog / Geo**：做签到统计、UV 估算、附近设备/门店检索。
+- **分布式原语**：配合 Lua 脚本或过期时间，常见于分布式锁、限流、会话共享（Session）。
+
+
+
+常见的使用场景：
+
+- **读多写少的热点缓存**：扛住秒杀、首页、字典表、高频查询，减少主库压力。
+- **登录态与短周期状态**：Token 黑名单、验证码、短信频控、接口幂等键。
+- **实时计数与风控**：滑动窗口限流、阅读量/点赞数、设备在线状态心跳。
+- **异步缓冲与削峰**：传感器/埋点/订单事件先入队，再由消费者批量落库。
+- **微服务公共底座**：在 Spring Cloud + Nacos 体系里，Redis 几乎是标配的共享状态层。
+
+
+
+选型与踩坑要点：
+
+- **不是“越大越好”**：内存成本高，大 Key（如几十 MB 的 Value 或超长集合）会阻塞单线程/主线程或引发网络抖动，要拆分和设 TTL。
+- **缓存三兄弟要防住**：穿透（查不到也短时缓存空值/布隆过滤器）、击穿（热点过期加互斥锁或逻辑过期）、雪崩（过期时间加随机抖动）。
+- **持久化与一致性**：RDB/AOF 只能降低丢数据风险，做不到绝对零丢失；强账务/核心订单不能只信 Redis，仍需 DB 事务或对账。
+- **协议与替代生态**：除了官方 Redis（及授权变更后的分支演进），常见还有 Valkey、Dragonfly、KeyDB 等兼容生态，选型时看团队运维习惯与许可要求。
 
 
 
